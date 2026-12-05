@@ -110,7 +110,8 @@ export async function POST(request: Request) {
          SUM(
            CASE
              WHEN status = 'reconciled' THEN COALESCE(actual_seconds, reserved_seconds)
-             WHEN status = 'failed' THEN 0
+             WHEN status = 'failed'
+               OR (status = 'reserved' AND expires_at <= now()) THEN 0
              ELSE reserved_seconds
            END
          ),
