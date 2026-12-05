@@ -5,7 +5,8 @@ export default defineConfig({
   manifest: {
     name: "Svaram",
     description: "Voice typing for the web",
-    permissions: ["commands", "tabs"],
+    permissions: ["commands", "tabs", "storage", "clipboardWrite"],
+    host_permissions: ["<all_urls>"],
     commands: {
       "toggle-floating-bar": {
         suggested_key: {

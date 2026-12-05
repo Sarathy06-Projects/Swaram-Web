@@ -22,6 +22,7 @@
   width: max-content;
   max-width: min(390px, calc(100vw - 32px));
   min-height: 62px;
+  flex-wrap: wrap;
   padding: 9px 10px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 19px;
@@ -105,6 +106,18 @@
   opacity: 0.55;
 }
 
+.svaram-bar.is-recording .mic-button {
+  background: #ff6d66;
+  color: #fff;
+}
+
+.stop-icon {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: currentColor;
+}
+
 .mic-button svg {
   width: 19px;
   height: 19px;
@@ -113,4 +126,39 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.8;
+}
+
+.bar-result {
+  display: grid;
+  width: 100%;
+  max-width: min(390px, calc(100vw - 32px));
+  gap: 8px;
+  padding: 10px 4px 2px 28px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  user-select: text;
+}
+
+.bar-result p {
+  max-height: 120px;
+  overflow: auto;
+  margin: 0;
+  color: #e8e5db;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.bar-error {
+  color: #ff9a93;
+}
+
+.copy-button {
+  justify-self: start;
+  padding: 5px 8px;
+  border: 1px solid #494a42;
+  border-radius: 7px;
+  background: #242620;
+  color: #e8e5db;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
 }

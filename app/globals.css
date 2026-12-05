@@ -456,6 +456,85 @@ input:focus-visible {
   font-size: 15px;
 }
 
+.extension-sessions {
+  max-width: 720px;
+  margin-top: 40px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.section-heading,
+.session-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: -0.035em;
+}
+
+.button-compact,
+.button-danger {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.button-danger {
+  color: #a42c28;
+}
+
+.session-list {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  margin: 20px 0 0;
+  list-style: none;
+}
+
+.session-row {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.session-row div {
+  display: grid;
+  gap: 4px;
+}
+
+.session-row strong {
+  font-size: 13px;
+}
+
+.session-row span,
+.pairing-panel .account-note {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.pairing-panel {
+  display: grid;
+  gap: 14px;
+}
+
+.pairing-panel .account-note {
+  margin: 0;
+  line-height: 1.5;
+}
+
 @media (max-width: 600px) {
   .site-shell,
   .dashboard-shell {
@@ -492,6 +571,15 @@ input:focus-visible {
 
   .auth-card {
     padding: 26px 22px;
+  }
+
+  .extension-sessions {
+    padding: 18px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }
 

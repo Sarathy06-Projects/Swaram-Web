@@ -7,11 +7,12 @@ import { signInWithEmail } from "./actions";
 
 const initialState: AuthActionState = { error: null };
 
-export function SignInForm() {
+export function SignInForm({ returnTo }: { returnTo?: string }) {
   const [state, formAction, isPending] = useActionState(signInWithEmail, initialState);
 
   return (
     <form className="auth-form" action={formAction}>
+      {returnTo && <input name="returnTo" type="hidden" value={returnTo} />}
       <label className="field">
         <span>Email address</span>
         <input autoComplete="email" autoFocus name="email" required type="email" />

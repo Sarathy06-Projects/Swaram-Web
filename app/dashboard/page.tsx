@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { auth } from "@/lib/auth/server";
 import { SignOutButton } from "./sign-out-button";
+import { ExtensionSessions } from "./extension-sessions";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -22,13 +23,14 @@ async function DashboardContent() {
       <p className="eyebrow">Your workspace</p>
       <h1>Welcome, {session.user.name || "there"}.</h1>
       <p className="hero-copy">
-        Your Svaram account is ready. We’re building your browser voice-typing experience.
+        Connect the Svaram browser extension to start dictating wherever you write.
       </p>
       <div className="account-card">
         <span className="account-label">Signed in as</span>
         <strong>{session.user.email}</strong>
         <span className="account-note">Your account is managed securely by Neon Auth.</span>
       </div>
+      <ExtensionSessions />
     </section>
   );
 }

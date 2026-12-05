@@ -10,6 +10,7 @@ export async function signInWithEmail(
 ): Promise<AuthActionState> {
   const emailValue = formData.get("email");
   const passwordValue = formData.get("password");
+  const returnToValue = formData.get("returnTo");
 
   if (typeof emailValue !== "string" || typeof passwordValue !== "string") {
     return { error: "Enter your email and password." };
@@ -29,5 +30,14 @@ export async function signInWithEmail(
     return { error: error.message || "Unable to sign in. Check your details and try again." };
   }
 
-  redirect("/dashboard");
+  const returnTo =
+    typeof returnToValue === "string" &&
+    returnToValue.startsWith("/") &&
+    !returnToValue.startsWith("//") &&
+    !returnToValue.includes("\\") &&
+    !/[\r\n]/.test(returnToValue)
+      ? returnToValue
+      : "/dashboard";
+
+  redirect(returnTo);
 }

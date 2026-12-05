@@ -70,6 +70,10 @@ button {
   background: #e7b45b;
 }
 
+.connection.connected .status-dot {
+  background: #d7fc68;
+}
+
 .connection strong {
   font-size: 13px;
 }
@@ -88,6 +92,39 @@ button {
   border-radius: 10px;
   cursor: pointer;
   font-weight: 700;
+}
+
+.pair-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.pair-form label {
+  color: #aaa99f;
+  font-size: 11px;
+}
+
+.pair-form input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 11px;
+  border: 1px solid #44443e;
+  border-radius: 9px;
+  outline: none;
+  background: #191917;
+  color: #f7f5ef;
+  font: inherit;
+}
+
+.pair-form input:focus {
+  border-color: #d7fc68;
+}
+
+.primary:disabled,
+.secondary:disabled {
+  cursor: wait;
+  opacity: 0.6;
 }
 
 .primary {
