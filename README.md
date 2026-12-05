@@ -80,7 +80,7 @@ Managed Auth is already enabled on the requested Neon branch, but its current se
 
 ## In-app voice typing
 
-Signed-in users can open `/dashboard/transcribe` from the dashboard and transcribe without installing or pairing the browser extension. Recording begins only after the user presses the microphone button. The browser requests a temporary Deepgram token from the authenticated app API, then uploads audio directly to Deepgram; audio is not sent through Vercel. The page shows the transcript and supports copying it.
+Signed-in users can open `/dashboard/transcribe` from the dashboard and transcribe without installing or pairing the browser extension. Recording begins only after the user presses the microphone button. The browser requests a temporary Deepgram token from the authenticated app API, then uploads audio directly to Deepgram; audio is not sent through Vercel. Nova-3 uses multilingual detection by default, and the optional language preference is sent as a language hint so it doesn't disable code-switching. The page shows the transcript and supports copying it.
 
 Run `npm run db:migrate` to apply the extension and web transcription schema migrations. `002_web_transcription.sql` allows usage reservations created by the signed-in web app to exist without an extension session.
 

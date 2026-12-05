@@ -4,6 +4,62 @@ import { useEffect, useRef, useState } from "react";
 
 const MAX_RECORDING_SECONDS = 120;
 const MAX_AUDIO_BYTES = 12 * 1024 * 1024;
+const NOVA3_LANGUAGE_HINTS = [
+  { code: "af", name: "Afrikaans" },
+  { code: "ar", name: "Arabic" },
+  { code: "be", name: "Belarusian" },
+  { code: "bn", name: "Bengali" },
+  { code: "bs", name: "Bosnian" },
+  { code: "bg", name: "Bulgarian" },
+  { code: "ca", name: "Catalan" },
+  { code: "zh-HK", name: "Chinese (Cantonese, Traditional)" },
+  { code: "zh", name: "Chinese (Mandarin, Simplified)" },
+  { code: "hr", name: "Croatian" },
+  { code: "cs", name: "Czech" },
+  { code: "da", name: "Danish" },
+  { code: "nl", name: "Dutch" },
+  { code: "en", name: "English" },
+  { code: "et", name: "Estonian" },
+  { code: "fi", name: "Finnish" },
+  { code: "nl-BE", name: "Flemish" },
+  { code: "fr", name: "French" },
+  { code: "gl", name: "Galician" },
+  { code: "de", name: "German" },
+  { code: "el", name: "Greek" },
+  { code: "gu", name: "Gujarati" },
+  { code: "he", name: "Hebrew" },
+  { code: "hi", name: "Hindi" },
+  { code: "hu", name: "Hungarian" },
+  { code: "id", name: "Indonesian" },
+  { code: "it", name: "Italian" },
+  { code: "ja", name: "Japanese" },
+  { code: "kn", name: "Kannada" },
+  { code: "ko", name: "Korean" },
+  { code: "lv", name: "Latvian" },
+  { code: "lt", name: "Lithuanian" },
+  { code: "mk", name: "Macedonian" },
+  { code: "ms", name: "Malay" },
+  { code: "mr", name: "Marathi" },
+  { code: "no", name: "Norwegian" },
+  { code: "fa", name: "Persian" },
+  { code: "pl", name: "Polish" },
+  { code: "pt", name: "Portuguese" },
+  { code: "ro", name: "Romanian" },
+  { code: "ru", name: "Russian" },
+  { code: "sr", name: "Serbian" },
+  { code: "sk", name: "Slovak" },
+  { code: "sl", name: "Slovenian" },
+  { code: "es", name: "Spanish" },
+  { code: "tl", name: "Tagalog" },
+  { code: "ta", name: "Tamil" },
+  { code: "te", name: "Telugu" },
+  { code: "th", name: "Thai" },
+  { code: "tr", name: "Turkish" },
+  { code: "uk", name: "Ukrainian" },
+  { code: "vi", name: "Vietnamese" },
+  { code: "xh", name: "Xhosa" },
+  { code: "zu", name: "Zulu" },
+] as const;
 type TranscriptionState = "idle" | "requesting" | "recording" | "processing" | "complete" | "error";
 type JsonRecord = Record<string, unknown>;
 
@@ -99,6 +155,7 @@ export function InAppTranscriber() {
   const [errorMessage, setErrorMessage] = useState("");
   const [notice, setNotice] = useState("");
   const [copied, setCopied] = useState(false);
+  const [languageHint, setLanguageHint] = useState("");
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<Blob[]>([]);
@@ -196,6 +253,10 @@ export function InAppTranscriber() {
 
       const deepgramUrl = new URL("https://api.deepgram.com/v1/listen");
       deepgramUrl.searchParams.set("model", "nova-3");
+      deepgramUrl.searchParams.set("language", "multi");
+      if (languageHint) {
+        deepgramUrl.searchParams.set("language_hint", languageHint);
+      }
       deepgramUrl.searchParams.set("smart_format", "true");
       deepgramUrl.searchParams.set("punctuate", "true");
       deepgramUrl.searchParams.set("mip_opt_out", "true");
@@ -409,6 +470,25 @@ export function InAppTranscriber() {
           {recording ? "Stop recording" : busy ? "Please wait…" : "Start recording"}
         </button>
         <p className="transcription-status" aria-live="polite" role="status">{status}</p>
+      </div>
+      <div className="transcription-language-settings">
+        <label htmlFor="transcription-language">Language preference</label>
+        <select
+          id="transcription-language"
+          aria-describedby="transcription-language-help"
+          disabled={busy || recording}
+          onChange={(event) => setLanguageHint(event.target.value)}
+          value={languageHint}
+        >
+          <option value="">Auto-detect multilingual</option>
+          {NOVA3_LANGUAGE_HINTS.map(({ code, name }) => (
+            <option key={code} value={code}>{name}</option>
+          ))}
+        </select>
+        <p id="transcription-language-help">
+          This prioritizes your selection; Nova-3 can still recognize other supported languages
+          and code-switching.
+        </p>
       </div>
 
       {errorMessage && <p className="transcription-error" role="alert">{errorMessage}</p>}
