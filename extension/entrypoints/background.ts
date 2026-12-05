@@ -1,5 +1,7 @@
 const APP_URL = (import.meta.env.WXT_APP_URL || "https://swaram-one.vercel.app").replace(/\/$/, "");
 const TOKEN_STORAGE_KEY = "svaramExtensionToken";
+const MAX_AUDIO_BYTES = 12 * 1024 * 1024;
+const MAX_AUDIO_BASE64_CHARS = Math.ceil(MAX_AUDIO_BYTES / 3) * 4;
 
 type ApiResult = {
   ok: boolean;
@@ -119,22 +121,49 @@ async function signOutExtension(): Promise<ApiResult> {
   return { ok: true };
 }
 
+function decodeAudioBase64(audioBase64: string): ArrayBuffer | null {
+  if (
+    audioBase64.length === 0 ||
+    audioBase64.length > MAX_AUDIO_BASE64_CHARS ||
+    audioBase64.length % 4 !== 0 ||
+    !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(
+      audioBase64,
+    )
+  ) {
+    return null;
+  }
+
+  const binary = atob(audioBase64);
+  if (binary.length === 0 || binary.length > MAX_AUDIO_BYTES) {
+    return null;
+  }
+
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) {
+    bytes[index] = binary.charCodeAt(index);
+  }
+  return bytes.buffer;
+}
+
 async function transcribeAudio(message: {
-  audio?: unknown;
+  audioBase64?: unknown;
   mimeType?: unknown;
 }): Promise<ApiResult> {
   const token = await getStoredToken();
   if (!token) {
     return { ok: false, message: "Pair the extension with your Svaram account first." };
   }
+  const audio =
+    typeof message.audioBase64 === "string" ? decodeAudioBase64(message.audioBase64) : null;
   if (
-    !(message.audio instanceof ArrayBuffer) ||
-    message.audio.byteLength === 0 ||
-    message.audio.byteLength > 12 * 1024 * 1024 ||
+    !audio ||
     typeof message.mimeType !== "string" ||
     !/^audio\/(webm|mp4|ogg|wav)(;|$)/i.test(message.mimeType)
   ) {
-    return { ok: false, message: "The recording data is invalid." };
+    return {
+      ok: false,
+      message: "Svaram could not prepare this recording for upload. Try recording again.",
+    };
   }
 
   let authorization: Record<string, unknown>;
@@ -176,7 +205,7 @@ async function transcribeAudio(message: {
           Authorization: `Bearer ${accessToken}`,
           "Content-Type": message.mimeType,
         },
-        body: message.audio,
+        body: audio,
       },
       120_000,
     );

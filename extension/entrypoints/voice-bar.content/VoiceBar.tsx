@@ -33,6 +33,17 @@ function getRecordingMimeType(): string {
   return options.find((type) => MediaRecorder.isTypeSupported(type)) ?? "";
 }
 
+function arrayBufferToBase64(buffer: ArrayBuffer): string {
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+  const chunkSize = 0x8000;
+
+  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+  }
+  return btoa(binary);
+}
+
 function findEditableTarget(element: Element | null): HTMLElement | null {
   if (!(element instanceof HTMLElement)) {
     return null;
@@ -237,10 +248,10 @@ export default function VoiceBar() {
     setCopied(false);
 
     try {
-      const audio = await blob.arrayBuffer();
+      const audioBase64 = arrayBufferToBase64(await blob.arrayBuffer());
       const result = (await browser.runtime.sendMessage({
         type: "TRANSCRIBE_AUDIO",
-        audio,
+        audioBase64,
         mimeType: blob.type || "audio/webm",
       })) as TranscriptionResult;
 
