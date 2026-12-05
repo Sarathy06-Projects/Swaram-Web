@@ -380,7 +380,7 @@ export default function VoiceBar() {
     });
 
     try {
-      recorder.start(250);
+      recorder.start();
       recordingIntervalRef.current = window.setInterval(
         () => setElapsedSeconds((current) => Math.min(MAX_RECORDING_SECONDS, current + 1)),
         1_000,

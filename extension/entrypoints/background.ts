@@ -155,11 +155,11 @@ async function transcribeAudio(message: {
   }
   const audio =
     typeof message.audioBase64 === "string" ? decodeAudioBase64(message.audioBase64) : null;
-  if (
-    !audio ||
-    typeof message.mimeType !== "string" ||
-    !/^audio\/(webm|mp4|ogg|wav)(;|$)/i.test(message.mimeType)
-  ) {
+  const contentType =
+    typeof message.mimeType === "string"
+      ? (message.mimeType.split(";", 1)[0] ?? "").trim().toLowerCase()
+      : "";
+  if (!audio || !/^audio\/(webm|mp4|ogg|wav)$/.test(contentType)) {
     return {
       ok: false,
       message: "Svaram could not prepare this recording for upload. Try recording again.",
@@ -203,7 +203,7 @@ async function transcribeAudio(message: {
         method: "POST",
         headers: {
           Authorization: `Bearer ${accessToken}`,
-          "Content-Type": message.mimeType,
+          "Content-Type": contentType,
         },
         body: audio,
       },
