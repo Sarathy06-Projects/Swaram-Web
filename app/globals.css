@@ -535,6 +535,157 @@ input:focus-visible {
   line-height: 1.5;
 }
 
+.dashboard-actions {
+  justify-content: flex-start;
+  margin-top: 24px;
+}
+
+.transcribe-page {
+  width: min(100%, 840px);
+  align-self: center;
+  margin: clamp(48px, 8vh, 88px) 0;
+}
+
+.transcribe-page h1 {
+  margin: 0;
+  font-size: clamp(38px, 6vw, 64px);
+  letter-spacing: -0.07em;
+  line-height: 1.05;
+}
+
+.transcribe-page > .hero-copy {
+  max-width: 620px;
+  margin: 18px 0 30px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.transcription-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 22px 60px #3122630b;
+}
+
+.transcription-controls {
+  display: flex;
+  min-height: 126px;
+  align-items: center;
+  gap: 20px;
+  padding: 26px 30px;
+  border-bottom: 1px solid var(--line);
+}
+
+.record-indicator {
+  display: flex;
+  min-width: 92px;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.record-indicator > span:first-child {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #aaa5b3;
+}
+
+.record-indicator.is-recording > span:first-child {
+  background: #d84a4a;
+  box-shadow: 0 0 0 5px #d84a4a1a;
+}
+
+.transcription-record-button {
+  min-width: 190px;
+}
+
+.transcription-record-button > span {
+  font-size: 11px;
+}
+
+.transcription-record-button.is-recording {
+  border-color: #b63333;
+  background: #b63333;
+}
+
+.transcription-status {
+  margin: 0 0 0 auto;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: right;
+}
+
+.transcription-error,
+.transcription-notice {
+  margin: 18px 28px 0;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.transcription-error {
+  background: #fff1f0;
+  color: #a42c28;
+}
+
+.transcription-notice {
+  background: #f7f4e8;
+  color: #725b13;
+}
+
+.transcription-result {
+  display: grid;
+  gap: 18px;
+  padding: 26px 30px 30px;
+}
+
+.transcription-result .section-heading {
+  align-items: center;
+}
+
+.transcription-result .section-heading h2 {
+  margin: 4px 0 0;
+  font-size: 19px;
+}
+
+.transcription-result .account-label {
+  margin: 0;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.transcription-text {
+  width: 100%;
+  min-height: 180px;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fcfbfe;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.7;
+  padding: 16px;
+}
+
+.transcription-text::placeholder {
+  color: #9994a1;
+}
+
+.transcription-privacy {
+  max-width: 680px;
+  margin: 15px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
 @media (max-width: 600px) {
   .site-shell,
   .dashboard-shell {
@@ -580,6 +731,33 @@ input:focus-visible {
   .section-heading {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .transcription-controls {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+    padding: 22px;
+  }
+
+  .transcription-status {
+    margin-left: 0;
+    text-align: left;
+  }
+
+  .transcription-result {
+    padding: 22px;
+  }
+
+  .transcription-result .section-heading {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .transcription-error,
+  .transcription-notice {
+    margin-right: 22px;
+    margin-left: 22px;
   }
 }
 

@@ -1,8 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { getPool } from "@/lib/db/pool";
-import { extensionJson, extensionOptions, isAllowedExtensionOrigin } from "@/lib/extension/cors";
-import { getExtensionSession } from "@/lib/extension/sessions";
+import {
+  extensionJson,
+  isAllowedTranscriptionOrigin,
+  transcriptionOptions,
+} from "@/lib/extension/cors";
 import { createTemporaryDeepgramToken } from "@/lib/transcription/deepgram";
+import {
+  getTranscriptionIdentity,
+  type TranscriptionIdentity,
+} from "@/lib/transcription/identity";
 import {
   MAX_RECORDING_SECONDS,
   PLAN_ALLOWANCE_SECONDS,
@@ -12,17 +19,23 @@ import {
 } from "@/lib/transcription/plans";
 
 export function OPTIONS(request: Request) {
-  return extensionOptions(request);
+  return transcriptionOptions(request);
 }
 
 export async function POST(request: Request) {
-  if (!isAllowedExtensionOrigin(request)) {
+  if (!isAllowedTranscriptionOrigin(request)) {
     return extensionJson(request, { error: "Origin is not allowed." }, 403);
   }
 
-  const session = await getExtensionSession(request);
-  if (!session) {
-    return extensionJson(request, { error: "Connect the extension to Svaram." }, 401);
+  let identity: TranscriptionIdentity | null;
+  try {
+    identity = await getTranscriptionIdentity(request);
+  } catch (sessionError) {
+    console.error("Unable to authenticate transcription request.", sessionError);
+    return extensionJson(request, { error: "Unable to verify your sign-in." }, 500);
+  }
+  if (!identity) {
+    return extensionJson(request, { error: "Sign in to Svaram or connect the extension." }, 401);
   }
 
   let body: { idempotencyKey?: unknown };
@@ -51,13 +64,13 @@ export async function POST(request: Request) {
 
   try {
     await client.query("BEGIN");
-    await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [session.userId]);
+    await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [identity.userId]);
 
     const priorReservation = await client.query<{ id: string }>(
       `SELECT id
        FROM transcription_reservations
        WHERE user_id = $1 AND idempotency_key = $2`,
-      [session.userId, body.idempotencyKey],
+      [identity.userId, body.idempotencyKey],
     );
     if (priorReservation.rows[0]) {
       await client.query("ROLLBACK");
@@ -70,11 +83,11 @@ export async function POST(request: Request) {
 
     await client.query(
       "INSERT INTO svaram_user_plans (user_id) VALUES ($1) ON CONFLICT (user_id) DO NOTHING",
-      [session.userId],
+      [identity.userId],
     );
     const planResult = await client.query<{ plan: PlanName }>(
       "SELECT plan FROM svaram_user_plans WHERE user_id = $1",
-      [session.userId],
+      [identity.userId],
     );
     const plan = planResult.rows[0]?.plan;
     if (plan !== "free" && plan !== "pro") {
@@ -85,7 +98,7 @@ export async function POST(request: Request) {
       `SELECT count(*)::text AS count
        FROM transcription_reservations
        WHERE user_id = $1 AND created_at > now() - interval '1 minute'`,
-      [session.userId],
+      [identity.userId],
     );
     if (Number(rateResult.rows[0].count) >= TRANSCRIPTION_RATE_LIMIT_PER_MINUTE) {
       await client.query("ROLLBACK");
@@ -106,7 +119,7 @@ export async function POST(request: Request) {
        FROM transcription_reservations
        WHERE user_id = $1
          AND created_at >= date_trunc('month', now())`,
-      [session.userId],
+      [identity.userId],
     );
     const usedSeconds = Number(usageResult.rows[0].used_seconds);
     const allowanceSeconds = PLAN_ALLOWANCE_SECONDS[plan];
@@ -128,15 +141,15 @@ export async function POST(request: Request) {
     reservationId = randomUUID();
     await client.query(
       `INSERT INTO transcription_reservations (
-         id, user_id, extension_session_id, idempotency_key, reserved_seconds, expires_at
+         id, user_id,          extension_session_id, idempotency_key, reserved_seconds, expires_at
        )
        VALUES (
          $1, $2, $3, $4, $5, now() + ($6 * interval '1 minute')
        )`,
       [
         reservationId,
-        session.userId,
-        session.id,
+        identity.userId,
+        identity.extensionSessionId,
         body.idempotencyKey,
         MAX_RECORDING_SECONDS,
         RESERVATION_LIFETIME_MINUTES,

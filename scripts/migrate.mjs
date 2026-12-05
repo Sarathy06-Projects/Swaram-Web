@@ -9,12 +9,17 @@ if (!connectionString) {
 const pool = new Pool({ connectionString, max: 1 });
 
 try {
-  const migration = await readFile(
-    new URL("../db/migrations/001_transcription.sql", import.meta.url),
-    "utf8",
-  );
-  await pool.query(migration);
-  console.log("Applied transcription and extension pairing migration.");
+  for (const migrationName of [
+    "001_transcription.sql",
+    "002_web_transcription.sql",
+  ]) {
+    const migration = await readFile(
+      new URL(`../db/migrations/${migrationName}`, import.meta.url),
+      "utf8",
+    );
+    await pool.query(migration);
+    console.log(`Applied ${migrationName}.`);
+  }
 } finally {
   await pool.end();
 }

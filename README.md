@@ -19,7 +19,7 @@ Configure the following variables in `.env.local` and in Vercel Production:
 | `NEON_AUTH_COOKIE_SECRET` | Private cookie/session signing secret; generate a unique value. |
 | `DATABASE_URL` | Pooled Neon connection string for app queries. |
 | `DATABASE_URL_UNPOOLED` | Direct Neon connection string used only by migrations. |
-| `DEEPGRAM_API_KEY` | Private Deepgram key used to mint temporary JWTs and verify usage. |
+| `DEEPGRAM_API_KEY` | Private Deepgram key with Member-level access or higher, used to mint temporary JWTs and verify usage. |
 | `DEEPGRAM_PROJECT_ID` | Deepgram project whose request records are reconciled. |
 
 Generate the cookie secret with:
@@ -78,7 +78,13 @@ Managed Auth is already enabled on the requested Neon branch, but its current se
 - Set app secrets in the hosting provider; never commit them.
 - Publish and link the privacy policy and terms before opening registration to the public.
 
-Billing, profile management, and transcription-history UI are not implemented yet.
+## In-app voice typing
+
+Signed-in users can open `/dashboard/transcribe` from the dashboard and transcribe without installing or pairing the browser extension. Recording begins only after the user presses the microphone button. The browser requests a temporary Deepgram token from the authenticated app API, then uploads audio directly to Deepgram; audio is not sent through Vercel. The page shows the transcript and supports copying it.
+
+Run `npm run db:migrate` to apply the extension and web transcription schema migrations. `002_web_transcription.sql` allows usage reservations created by the signed-in web app to exist without an extension session.
+
+Billing, profile management, and saved transcription history are not implemented yet.
 
 ## Browser extension foundation
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { auth } from "@/lib/auth/server";
@@ -23,8 +24,11 @@ async function DashboardContent() {
       <p className="eyebrow">Your workspace</p>
       <h1>Welcome, {session.user.name || "there"}.</h1>
       <p className="hero-copy">
-        Connect the Svaram browser extension to start dictating wherever you write.
+        Transcribe right here, or use the separate browser extension to dictate anywhere you write.
       </p>
+      <div className="hero-actions dashboard-actions">
+        <Link className="button" href="/dashboard/transcribe">Open voice-to-text</Link>
+      </div>
       <div className="account-card">
         <span className="account-label">Signed in as</span>
         <strong>{session.user.email}</strong>

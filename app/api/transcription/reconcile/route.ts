@@ -1,7 +1,14 @@
 import { getPool } from "@/lib/db/pool";
-import { extensionJson, extensionOptions, isAllowedExtensionOrigin } from "@/lib/extension/cors";
-import { getExtensionSession } from "@/lib/extension/sessions";
+import {
+  extensionJson,
+  isAllowedTranscriptionOrigin,
+  transcriptionOptions,
+} from "@/lib/extension/cors";
 import { getVerifiedDeepgramUsage } from "@/lib/transcription/deepgram";
+import {
+  getTranscriptionIdentity,
+  type TranscriptionIdentity,
+} from "@/lib/transcription/identity";
 
 type ReservationRow = {
   id: string;
@@ -13,17 +20,23 @@ type ReservationRow = {
 };
 
 export function OPTIONS(request: Request) {
-  return extensionOptions(request);
+  return transcriptionOptions(request);
 }
 
 export async function POST(request: Request) {
-  if (!isAllowedExtensionOrigin(request)) {
+  if (!isAllowedTranscriptionOrigin(request)) {
     return extensionJson(request, { error: "Origin is not allowed." }, 403);
   }
 
-  const session = await getExtensionSession(request);
-  if (!session) {
-    return extensionJson(request, { error: "Connect the extension to Svaram." }, 401);
+  let identity: TranscriptionIdentity | null;
+  try {
+    identity = await getTranscriptionIdentity(request);
+  } catch (sessionError) {
+    console.error("Unable to authenticate transcription reconciliation.", sessionError);
+    return extensionJson(request, { error: "Unable to verify your sign-in." }, 500);
+  }
+  if (!identity) {
+    return extensionJson(request, { error: "Sign in to Svaram or connect the extension." }, 401);
   }
 
   let body: { reservationId?: unknown; requestId?: unknown };
@@ -55,8 +68,9 @@ export async function POST(request: Request) {
   const reservationResult = await getPool().query<ReservationRow>(
     `SELECT id, status, deepgram_request_id, actual_seconds, created_at, expires_at
      FROM transcription_reservations
-     WHERE id = $1 AND user_id = $2 AND extension_session_id = $3`,
-    [body.reservationId, session.userId, session.id],
+     WHERE id = $1 AND user_id = $2
+       AND extension_session_id IS NOT DISTINCT FROM $3`,
+    [body.reservationId, identity.userId, identity.extensionSessionId],
   );
   const reservation = reservationResult.rows[0];
   if (!reservation) {
@@ -96,9 +110,10 @@ export async function POST(request: Request) {
     const lockedReservation = await client.query<ReservationRow>(
       `SELECT id, status, deepgram_request_id, actual_seconds, created_at, expires_at
        FROM transcription_reservations
-       WHERE id = $1 AND user_id = $2 AND extension_session_id = $3
+       WHERE id = $1 AND user_id = $2
+         AND extension_session_id IS NOT DISTINCT FROM $3
        FOR UPDATE`,
-      [reservation.id, session.userId, session.id],
+      [reservation.id, identity.userId, identity.extensionSessionId],
     );
     const current = lockedReservation.rows[0];
     if (!current) {
